@@ -1,0 +1,8 @@
+﻿simulation started
+# UVM_INFO @ 0: reporter [START] hello
+# UVM_INFO driver.sv(19) @ 7.5 ns: env.agent[2] [PACKET] transaction
+  addr = 3
+  data = 4
+UVM_WARNING @ 8 ns: reporter [STALL] wait
+UVM_ERROR @ 9 ns: reporter [PACKET] mismatch
+UVM_FATAL @ 10 ns: reporter [STOP] stopped
