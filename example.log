@@ -1,4 +1,4 @@
-﻿simulation started
+simulation started
 # UVM_INFO @ 0: reporter [START] hello
 # UVM_INFO driver.sv(19) @ 7.5 ns: env.agent[2] [PACKET] transaction
   addr = 3

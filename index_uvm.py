@@ -54,7 +54,8 @@ class Index:
                 continue
             pos = hit + 4
             start = self.data.rfind(b"\n", max(0, hit - 256), hit) + 1
-            if hit - start > 255 or not PREFIX.fullmatch(self.data, start, hit):
+            prefix_start = 3 if start == 0 and self.data[:3] == b"\xef\xbb\xbf" else start
+            if hit - start > 255 or not PREFIX.fullmatch(self.data, prefix_start, hit):
                 continue
             match = HEADER.match(self.data, hit, min(self.size, hit + 65536))
             if not match:
