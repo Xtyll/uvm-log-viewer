@@ -53,6 +53,23 @@ class ViewerTests(unittest.TestCase):
         self.assertNotIn("driver.sv", final)
         self.assertNotIn("UVM_WARNING", final)
 
+    def test_wheel_in_both_directions(self):
+        screen = Screen([curses.KEY_MOUSE, curses.KEY_MOUSE, "q"])
+        events = [(0, 5, 1, 0, flag) for flag in (curses.BUTTON5_PRESSED, curses.BUTTON4_PRESSED)]
+        with Path(__file__).with_name("example.log").open("rb") as log, tempfile.TemporaryFile() as scratch:
+            idx = Index(log, scratch)
+            try:
+                with patch.object(curses, "has_colors", return_value=False), patch.object(
+                    curses, "mousemask"
+                ) as mask, patch.object(curses, "getmouse", side_effect=events):
+                    viewer(screen, idx)
+                mask.assert_called_once_with(curses.BUTTON1_CLICKED | curses.BUTTON4_PRESSED | curses.BUTTON5_PRESSED)
+            finally:
+                idx.close()
+        self.assertIn("simulation started", screen.frames[0])
+        self.assertNotIn("simulation started", screen.frames[1])
+        self.assertEqual(screen.frames[0], screen.frames[2])
+
     def test_horizontal_source_toggle(self):
         raw = b"UVM_INFO dir with spaces/test.sv(42) @ 10: env [TX] " + b"x"*10000 + b"tail"
         span = SOURCE.match(raw).span("location")

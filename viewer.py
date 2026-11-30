@@ -32,8 +32,10 @@ def viewer(win, idx):
         curses.init_pair(1, curses.COLOR_CYAN, curses.COLOR_BLACK)
     clock = curses.color_pair(1) | curses.A_BOLD if curses.has_colors() else curses.A_BOLD
     mouse_click = getattr(curses, "BUTTON1_CLICKED", 0)
+    wheel_up = getattr(curses, "BUTTON4_PRESSED", 0)
+    wheel_down = getattr(curses, "BUTTON5_PRESSED", 0)
     try:
-        curses.mousemask(mouse_click)
+        curses.mousemask(mouse_click | wheel_up | wheel_down)
     except curses.error:
         pass
     expanded, hidden = set(), set()
@@ -156,7 +158,11 @@ def viewer(win, idx):
                 _, x, y, _, flags = curses.getmouse()
             except curses.error:
                 continue
-            if flags & mouse_click and not panel:
+            if flags & wheel_up:
+                k = curses.KEY_UP
+            elif flags & wheel_down:
+                k = curses.KEY_DOWN
+            elif flags & mouse_click and not panel:
                 if y in folds:
                     n = folds[y]
                     expanded.symmetric_difference_update([n])
@@ -164,7 +170,9 @@ def viewer(win, idx):
                         offset = idx.entry(n)[0]
                 elif y == 0 and x < len(file_button):
                     show_file = not show_file
-            continue
+                continue
+            else:
+                continue
         if not panel and k == ord("F"):
             show_file = not show_file
             continue
